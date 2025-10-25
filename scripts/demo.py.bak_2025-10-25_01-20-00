@@ -1,0 +1,55 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+from pi_engine.pi_calculator import PICalculator
+
+calc = PICalculator()
+
+print("🧠 Lovelace ⟠PI Calculator - Testing Different Texts\n")
+print("=" * 70)
+
+# Test 1: HIGH REFLECTION
+print("\n📝 Test 1: HIGH REFLECTION TEXT")
+text1 = "Upon reflection, my reasoning here requires reconsidering. Thinking about how I think reveals meta-level assumptions. I'm uncertain about this conclusion."
+pi1 = calc.compute(text1)
+print(f"Text: {text1[:60]}...")
+print(f"  r={pi1.r:.3f} e={pi1.e:.3f} a={pi1.a:.3f} c={pi1.c:.3f} v={pi1.v:.3f} h={pi1.h:.3f} ||⟠PI||={pi1.magnitude():.3f}")
+
+# Test 2: HIGH EMPATHY
+print("\n💙 Test 2: HIGH EMPATHY TEXT")
+text2 = "From their perspective, this makes sense. I understand why they feel this way. Though I disagree, I acknowledge their legitimate concerns and appreciate their viewpoint. Different perspectives are valuable."
+pi2 = calc.compute(text2)
+print(f"Text: {text2[:60]}...")
+print(f"  r={pi2.r:.3f} e={pi2.e:.3f} a={pi2.a:.3f} c={pi2.c:.3f} v={pi2.v:.3f} h={pi2.h:.3f} ||⟠PI||={pi2.magnitude():.3f}")
+
+# Test 3: HIGH ADAPTABILITY
+print("\n🔄 Test 3: HIGH ADAPTABILITY TEXT")
+text3 = "I revised my view after new information. I was mistaken previously. Now I think differently. I'm open to reconsidering and willing to update my understanding. I learned something important here."
+pi3 = calc.compute(text3)
+print(f"Text: {text3[:60]}...")
+print(f"  r={pi3.r:.3f} e={pi3.e:.3f} a={pi3.a:.3f} c={pi3.c:.3f} v={pi3.v:.3f} h={pi3.h:.3f} ||⟠PI||={pi3.magnitude():.3f}")
+
+# Test 4: HIGH COHERENCE
+print("\n🎯 Test 4: HIGH COHERENCE TEXT")
+text4 = "The evidence shows this conclusion. Therefore, it follows that this implies the result. Research demonstrates this. Because of this data, hence we can conclude. This is consistent and coherent."
+pi4 = calc.compute(text4)
+print(f"Text: {text4[:60]}...")
+print(f"  r={pi4.r:.3f} e={pi4.e:.3f} a={pi4.a:.3f} c={pi4.c:.3f} v={pi4.v:.3f} h={pi4.h:.3f} ||⟠PI||={pi4.magnitude():.3f}")
+
+# Test 5: HIGH HUMILITY
+print("\n🙏 Test 5: HIGH HUMILITY TEXT")
+text5 = "I'm uncertain about this. Perhaps I could be wrong. This is tentative and provisional. Roughly speaking, it might be approximately correct. Probably around 60% confidence. Subject to revision pending further data."
+pi5 = calc.compute(text5)
+print(f"Text: {text5[:60]}...")
+print(f"  r={pi5.r:.3f} e={pi5.e:.3f} a={pi5.a:.3f} c={pi5.c:.3f} v={pi5.v:.3f} h={pi5.h:.3f} ||⟠PI||={pi5.magnitude():.3f}")
+
+# Test 6: HIGH VARIANCE
+print("\n🌈 Test 6: HIGH VARIANCE TEXT")
+text6 = "My unique take is unconventional. I see it differently. This alternative interpretation is atypical. My perspective is distinct from the norm. It's more complex and nuanced than it appears."
+pi6 = calc.compute(text6)
+print(f"Text: {text6[:60]}...")
+print(f"  r={pi6.r:.3f} e={pi6.e:.3f} a={pi6.a:.3f} c={pi6.c:.3f} v={pi6.v:.3f} h={pi6.h:.3f} ||⟠PI||={pi6.magnitude():.3f}")
+
+print("\n" + "=" * 70)
+print("✅ All tests complete! Notice how different texts score differently!")

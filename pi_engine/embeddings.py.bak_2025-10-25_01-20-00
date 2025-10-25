@@ -1,0 +1,80 @@
+# pi_engine/embeddings.py
+from __future__ import annotations
+import os, json, hashlib, time
+from typing import Iterable, List, Dict
+from dataclasses import dataclass
+from pathlib import Path
+
+from dotenv import load_dotenv
+from openai import OpenAI
+
+EMBED_MODEL_DEFAULT = "text-embedding-3-small"   # 1536-dim, fast & inexpensive
+CACHE_PATH = Path("data/emb_cache.json")
+MAX_BATCH = 128
+
+load_dotenv()
+
+@dataclass
+class EmbeddingResult:
+    model: str
+    vectors: List[List[float]]
+
+def _client() -> OpenAI:
+    api_key = os.getenv("OPENAI_API_KEY")
+    if not api_key:
+        raise RuntimeError("OPENAI_API_KEY is not set. Put it in your env or .env file.")
+    return OpenAI(api_key=api_key)
+
+def _load_cache() -> Dict[str, List[float]]:
+    if CACHE_PATH.exists():
+        try:
+            return json.loads(CACHE_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    return {}
+
+def _save_cache(cache: Dict[str, List[float]]) -> None:
+    CACHE_PATH.write_text(json.dumps(cache), encoding="utf-8")
+
+def _key(model: str, text: str) -> str:
+    return f"{model}:{hashlib.sha256((model+'||'+text).encode()).hexdigest()}"
+
+def embed_texts(texts: Iterable[str], model: str = EMBED_MODEL_DEFAULT, use_cache: bool = True) -> EmbeddingResult:
+    texts = list(texts)
+    cache = _load_cache() if use_cache else {}
+    out: List[List[float]] = []
+    to_query: List[str] = []
+    idx_map: Dict[int, int] = {}
+
+    for i, t in enumerate(texts):
+        k = _key(model, t)
+        if use_cache and k in cache:
+            out.append(cache[k])
+        else:
+            idx_map[len(to_query)] = i
+            to_query.append(t)
+            out.append([])  # placeholder
+
+    if to_query:
+        client = _client()
+        for start in range(0, len(to_query), MAX_BATCH):
+            batch = to_query[start:start+MAX_BATCH]
+            for attempt in range(3):
+                try:
+                    resp = client.embeddings.create(model=model, input=batch)
+                    vecs = [d.embedding for d in resp.data]
+                    for j, v in enumerate(vecs):
+                        orig_i = idx_map[start + j]
+                        out[orig_i] = v
+                        if use_cache:
+                            cache[_key(model, texts[orig_i])] = v
+                    break
+                except Exception:
+                    if attempt == 2:
+                        raise
+                    time.sleep(1.5 * (attempt + 1))
+        if use_cache:
+            _save_cache(cache)
+
+    return EmbeddingResult(model=model, vectors=out)
